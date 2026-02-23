@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>EcoRegApp</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root {
+  --primary:       #1B6F4A;
+  --primary-dark:  #0F4A30;
+  --primary-light: #2E9E6B;
+  --accent:        #00D97E;
+  --accent-soft:   rgba(0,217,126,0.12);
+  --danger:        #FF5A5A;
+  --warning:       #FFB547;
+  --info:          #4A9EFF;
+  --bg:            #F2F6F4;
+  --surface:       #FFFFFF;
+  --surface2:      #EAF2EE;
+  --divider:       #D8E8E0;
+  --text-primary:  #0F2E1E;
+  --text-secondary:#4A6B5A;
+  --text-hint:     #8AADA0;
+  --nav-h:         64px;
+  --radius-card:   20px;
+  --radius-btn:    14px;
+  --shadow-card:   0 4px 20px rgba(15,46,30,0.08);
+  --shadow-fab:    0 8px 24px rgba(0,217,126,0.35);
+  --status-h:      44px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html,body{
+  width:100%; height:100%;
+  font-family:'Nunito',sans-serif;
+  background:var(--bg);
+  overflow:hidden;
+}
+
+/* ── APP SHELL ── */
+#app{
+  position:fixed; inset:0;
+  display:flex; flex-direction:column;
+  max-width:480px; margin:0 auto;
+  background:var(--bg);
+  box-shadow:0 0 60px rgba(0,0,0,0.15);
+}
+
+/* ── STATUS BAR ── */
+.status-bar{
+  height:var(--status-h);
+  display:flex; align-items:flex-end; justify-content:space-between;
+  padding:0 20px 8px;
+  flex-shrink:0; z-index:50; position:relative;
+  background:var(--primary-dark);
+}
+.status-bar.light{ background:var(--surface); border-bottom:1px solid var(--divider); }
+.status-bar.transparent{ background:transparent; position:absolute; top:0;left:0;right:0; }
+.status-time{ font-size:13px; font-weight:800; color:white; }
+.status-bar.light .status-time{ color:var(--text-primary); }
+.status-icons{ display:flex; gap:5px; align-items:center; color:white; font-size:12px; }
+.status-bar.light .status-icons{ color:var(--text-primary); }
+
+/* ── SCREENS ── */
+.screen{
+  display:none; flex-direction:column;
+  flex:1; overflow:hidden;
+  background:var(--bg);
+  animation:fadeSlide .25s cubic-bezier(.4,0,.2,1);
+}
+.screen.active{ display:flex; }
+@keyframes fadeSlide{
+  from{opacity:0;transform:translateX(20px)}
+  to{opacity:1;transform:translateX(0)}
+}
+
+/* ── APP BAR ── */
+.app-bar{
+  height:56px; display:flex; align-items:center;
+  padding:0 12px; gap:10px; flex-shrink:0;
+  position:relative; z-index:10;
+}
+.app-bar.dark{ background:var(--primary-dark); }
+.app-bar.white{ background:var(--surface); border-bottom:1px solid var(--divider); }
+.bar-back{
+  width:38px;height:38px;border-radius:50%;border:none;
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px; cursor:pointer; transition:.15s; background:rgba(255,255,255,0.1); color:white;
+}
+.bar-back.d{ background:rgba(15,46,30,0.07); color:var(--text-primary); }
+.bar-back:active{transform:scale(.9);}
+.bar-title{ font-size:17px; font-weight:800; color:white; flex:1; }
+.bar-title.d{ color:var(--text-primary); }
+.bar-sub{ font-size:11px; color:rgba(255,255,255,.55); line-height:1; }
+.bar-action{
+  width:38px;height:38px;border-radius:50%;border:none;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px; cursor:pointer; transition:.15s;
+  background:rgba(255,255,255,0.1); color:white;
+}
+.bar-action.d{ background:rgba(15,46,30,0.07); color:var(--text-primary); }
+.bar-action:active{transform:scale(.9);}
+
+/* ── SCROLL ── */
+.scroll{
+  flex:1; overflow-y:auto; overflow-x:hidden;
+  -webkit-overflow-scrolling:touch; scrollbar-width:none;
+}
+.scroll::-webkit-scrollbar{display:none;}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav{
+  height:var(--nav-h); background:var(--surface);
+  border-top:1px solid var(--divider);
+  display:flex; align-items:center; padding:0 6px;
+  flex-shrink:0; box-shadow:0 -4px 20px rgba(15,46,30,0.06);
+}
+.nav-item{
+  flex:1; display:flex; flex-direction:column; align-items:center;
+  gap:3px; padding:8px 4px; cursor:pointer; border-radius:16px;
+  transition:.2s; border:none; background:transparent;
+}
+.nav-item:active{transform:scale(.93);}
+.nav-icon{
+  width:42px;height:28px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px; color:var(--text-hint); transition:.2s;
+}
+.nav-item.active .nav-icon{ background:var(--accent-soft); color:var(--primary); }
+.nav-label{ font-size:10px; font-weight:700; color:var(--text-hint); transition:.2s; }
+.nav-item.active .nav-label{ color:var(--primary); }
+
+/* ── FAB ── */
+.fab{
+  position:absolute; bottom:74px; right:16px;
+  width:56px;height:56px; border-radius:18px;
+  background:linear-gradient(135deg,var(--primary-light),var(--primary-dark));
+  color:white; display:flex;align-items:center;justify-content:center;
+  font-size:22px; box-shadow:var(--shadow-fab);
+  cursor:pointer; z-index:20; border:none; transition:.2s;
+}
+.fab:active{transform:scale(.93);}
+
+/* ── CARDS ── */
+.card{
+  background:var(--surface); border-radius:var(--radius-card);
+  box-shadow:var(--shadow-card); overflow:hidden;
+}
+
+/* ── INPUTS ── */
+.inp-group{ margin-bottom:14px; }
+.inp-label{
+  font-size:11px;font-weight:800;color:var(--text-secondary);
+  text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px;display:block;
+}
+.inp-field{
+  width:100%; background:var(--surface2); border:2px solid var(--divider);
+  border-radius:var(--radius-btn); padding:13px 14px;
+  font-family:'Nunito',sans-serif; font-size:14px; font-weight:600;
+  color:var(--text-primary); display:flex; align-items:center; gap:10px;
+  cursor:pointer; transition:.2s;
+}
+.inp-field.focused{ border-color:var(--primary); background:white; }
+.inp-field i{ color:var(--primary); font-size:15px; flex-shrink:0; }
+.inp-field .ph{ color:var(--text-hint); font-weight:500; }
+
+/* ── BUTTONS ── */
+.btn-p{
+  width:100%;padding:15px;
+  background:linear-gradient(135deg,var(--primary-light),var(--primary-dark));
+  color:white;border:none;border-radius:var(--radius-btn);
+  font-family:'Nunito',sans-serif;font-size:15px;font-weight:800;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
+  box-shadow:0 4px 16px rgba(15,74,48,.28);transition:.2s;
+}
+.btn-p:active{transform:scale(.98);opacity:.9;}
+.btn-s{
+  width:100%;padding:13px;
+  background:var(--accent-soft);color:var(--primary);
+  border:2px solid rgba(0,217,126,.25);border-radius:var(--radius-btn);
+  font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s;
+}
+.btn-s:active{transform:scale(.98);}
+
+/* ── CHIPS ── */
+.chip{
+  display:inline-flex;align-items:center;gap:5px;padding:5px 12px;
+  border-radius:20px;font-size:12px;font-weight:700;border:1.5px solid transparent;cursor:pointer;transition:.2s;
+}
+.chip-out{ border-color:var(--divider);color:var(--text-secondary);background:transparent; }
+.chip-fill{ background:var(--accent-soft);color:var(--primary);border-color:rgba(0,217,126,.3); }
+.chip-warn{ background:rgba(255,181,71,.12);color:#c47a00;border-color:rgba(255,181,71,.4); }
+.chip-danger{ background:rgba(255,90,90,.1);color:var(--danger);border-color:rgba(255,90,90,.3); }
+
+/* ── BADGES ── */
+.badge{
+  display:inline-flex;align-items:center;gap:3px;
+  padding:2px 8px;border-radius:20px;font-size:10px;font-weight:800;
+}
+.b-ok{ background:rgba(0,217,126,.15);color:var(--primary); }
+.b-warn{ background:rgba(255,181,71,.15);color:#c47a00; }
+.b-danger{ background:rgba(255,90,90,.12);color:var(--danger); }
+.b-info{ background:rgba(74,158,255,.12);color:var(--info); }
+
+/* ── LIST ITEM ── */
+.li{
+  display:flex;align-items:center;gap:12px;padding:14px 16px;
+  cursor:pointer;transition:.15s;border-bottom:1px solid var(--divider);
+}
+.li:last-child{border-bottom:none;}
+.li:active{background:var(--surface2);}
+.li-icon{
+  width:44px;height:44px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;
+}
+.ic-g{ background:rgba(0,217,126,.12);color:var(--primary); }
+.ic-r{ background:rgba(255,90,90,.1);color:var(--danger); }
+.ic-y{ background:rgba(255,181,71,.12);color:#c47a00; }
+.ic-b{ background:rgba(74,158,255,.1);color:var(--info); }
+.ic-gr{ background:var(--surface2);color:var(--text-secondary); }
+.li-info{ flex:1;min-width:0; }
+.li-info strong{ display:block;font-size:14px;font-weight:700;color:var(--text-primary);margin-bottom:2px; }
+.li-info span{ font-size:12px;color:var(--text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block; }
+.li-right{ display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0; }
+.li-right .w{ font-size:13px;font-weight:800;color:var(--primary); }
+.li-right .t{ font-size:11px;color:var(--text-hint); }
+
+/* ── TOGGLE ── */
+.toggle{
+  width:44px;height:24px;background:var(--divider);border-radius:12px;
+  position:relative;cursor:pointer;transition:.3s;flex-shrink:0;
+}
+.toggle.on{ background:var(--primary); }
+.toggle::after{
+  content:'';position:absolute;top:2px;left:2px;
+  width:20px;height:20px;background:white;border-radius:50%;
+  box-shadow:0 1px 4px rgba(0,0,0,.2);transition:.3s;
+}
+.toggle.on::after{ left:22px; }
+
+/* ── STAT PILL ── */
+.stat-pill{
+  background:var(--surface);border-radius:16px;
+  padding:14px 10px;display:flex;flex-direction:column;
+  align-items:center;gap:4px;box-shadow:var(--shadow-card);flex:1;
+}
+.stat-pill .v{ font-size:20px;font-weight:900;color:var(--primary);line-height:1; }
+.stat-pill .l{ font-size:10px;font-weight:700;color:var(--text-hint);text-transform:uppercase;letter-spacing:.5px;text-align:center; }
+
+/* ── SECTION HEAD ── */
+.sec-head{ display:flex;justify-content:space-between;align-items:center;margin-bottom:12px; }
+.sec-head h3{ font-size:15px;font-weight:800;color:var(--text-primary); }
+.sec-head span{ font-size:12px;font-weight:700;color:var(--primary);cursor:pointer; }
+
+/* ── PROG BAR ── */
+.prog-bg{ height:8px;background:var(--surface2);border-radius:4px;overflow:hidden; }
+.prog-fill{ height:100%;border-radius:4px;background:linear-gradient(90deg,var(--primary-light),var(--accent));transition:width .8s; }
+
+/* ==============================================
+   SCREEN: LOGIN
+   ============================================== */
+#s-login{
+  background:linear-gradient(165deg,var(--primary-dark) 0%,#0a2018 60%,#050f09 100%);
+  overflow:hidden;
+}
+#s-login .status-bar{ background:transparent; }
+.login-wrap{
+  flex:1;display:flex;flex-direction:column;
+  padding:0 24px;overflow-y:auto;
+}
+.login-logo-area{
+  display:flex;flex-direction:column;align-items:center;
+  padding:20px 0 10px;
+}
+.login-logo-img{
+  width:180px;height:180px;object-fit:contain;
+  filter:drop-shadow(0 8px 24px rgba(0,217,126,.2));
+}
+.login-tagline{
+  font-size:12px;color:rgba(255,255,255,.45);
+  text-align:center;margin-top:4px;letter-spacing:.5px;
+}
+.login-card{
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:24px;padding:22px 18px;
+  backdrop-filter:blur(20px);margin-bottom:16px;
+}
+.login-card .inp-label{ color:rgba(255,255,255,.4); }
+.login-card .inp-field{
+  background:rgba(255,255,255,.06);
+  border-color:rgba(255,255,255,.1);color:white;
+}
+.login-card .inp-field.focused{ border-color:var(--accent); }
+.login-card .inp-field .ph{ color:rgba(255,255,255,.3); }
+.login-card .inp-field i{ color:rgba(0,217,126,.7); }
+.login-footer-note{
+  text-align:center;padding-bottom:24px;
+  font-size:11px;color:rgba(255,255,255,.25);line-height:1.5;
+}
+.login-footer-note span{ color:rgba(0,217,126,.6);font-weight:700;cursor:pointer; }
+
+/* ==============================================
+   SCREEN: HOME
+   ============================================== */
+.home-hdr{
+  background:linear-gradient(160deg,var(--primary-dark),var(--primary));
+  padding:0 16px 20px;flex-shrink:0;
+}
+.home-top{
+  display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;
+}
+.home-top p{ font-size:12px;color:rgba(255,255,255,.6); }
+.home-top h2{ font-size:19px;font-weight:900;color:white; }
+.home-avatar{
+  width:42px;height:42px;border-radius:14px;
+  background:rgba(255,255,255,.15);
+  display:flex;align-items:center;justify-content:center;
+  font-size:19px;cursor:pointer;color:white;
+}
+.summary-card{
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);
+  border-radius:18px;padding:14px;backdrop-filter:blur(10px);
+}
+.summary-top{
+  display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;
+}
+.summary-top span{ font-size:12px;color:rgba(255,255,255,.6); }
+.big-num{ font-size:34px;font-weight:900;color:white;line-height:1;margin-bottom:4px; }
+.big-num span{ font-size:15px;font-weight:600;color:rgba(255,255,255,.55); }
+.prog-lbl{ display:flex;justify-content:space-between;margin-bottom:5px; }
+.prog-lbl span{ font-size:11px;color:rgba(255,255,255,.5); }
+.home-prog{ height:6px;background:rgba(255,255,255,.15);border-radius:3px;overflow:hidden; }
+.home-prog-fill{ width:68%;height:100%;background:var(--accent);border-radius:3px; }
+
+.stats-row{ display:flex;gap:10px;padding:14px 16px 0; }
+
+.alert-ban{
+  margin:10px 16px 0;
+  background:rgba(255,181,71,.1);border:1.5px solid rgba(255,181,71,.3);
+  border-radius:14px;padding:11px 13px;
+  display:flex;align-items:center;gap:10px;
+}
+.alert-ban i{ color:var(--warning);font-size:15px;flex-shrink:0; }
+.alert-ban p{ font-size:12px;color:#7a5200;font-weight:600;line-height:1.4; }
+
+.quick-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;
+}
+.quick-card{
+  background:var(--surface);border-radius:18px;padding:15px;
+  display:flex;align-items:center;gap:10px;cursor:pointer;
+  box-shadow:var(--shadow-card);transition:.15s;border:1.5px solid transparent;
+}
+.quick-card:active{transform:scale(.97);border-color:var(--primary);}
+.qc-icon{
+  width:38px;height:38px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;
+}
+.quick-card strong{ font-size:13px;font-weight:800;color:var(--text-primary);line-height:1.2; }
+
+/* ==============================================
+   SCREEN: REGISTRO
+   ============================================== */
+.type-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;
+}
+.type-chip{
+  background:var(--surface2);border:2px solid var(--divider);
+  border-radius:14px;padding:10px 4px;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  cursor:pointer;transition:.2s;
+}
+.type-chip.sel{ background:var(--accent-soft);border-color:var(--primary); }
+.type-chip .em{ font-size:22px;line-height:1; }
+.type-chip span{ font-size:10px;font-weight:700;color:var(--text-secondary);text-align:center; }
+.type-chip.sel span{ color:var(--primary); }
+
+.scan-zone{
+  background:var(--surface2);border:2px dashed var(--divider);
+  border-radius:18px;padding:20px;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  cursor:pointer;transition:.2s;position:relative;overflow:hidden;
+}
+.scan-zone:active{border-color:var(--primary);background:var(--accent-soft);}
+.scan-zone i{ font-size:30px;color:var(--primary); }
+.scan-zone strong{ font-size:13px;font-weight:800;color:var(--text-primary); }
+.scan-zone span{ font-size:11px;color:var(--text-hint); }
+.scan-laser{
+  position:absolute;left:8%;right:8%;height:2px;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  animation:laser 2s ease-in-out infinite;
+}
+@keyframes laser{0%{top:20%}100%{top:80%}}
+
+.epp-box{
+  background:rgba(255,90,90,.07);border:1.5px solid rgba(255,90,90,.25);
+  border-radius:14px;padding:12px 13px;
+  display:flex;align-items:flex-start;gap:10px;
+}
+.epp-box i{ color:var(--danger);margin-top:1px;flex-shrink:0; }
+.epp-box p{ font-size:12px;color:#8B1A1A;font-weight:600;line-height:1.4; }
+.epp-item{
+  display:flex;align-items:center;gap:8px;
+  padding:4px 0;font-size:12px;color:#8B1A1A;font-weight:600;cursor:pointer;
+}
+.chk{
+  width:16px;height:16px;border-radius:4px;
+  border:1.5px solid rgba(255,90,90,.45);background:white;
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  font-size:9px;color:var(--danger);
+}
+.chk.on{ background:var(--danger);color:white;border-color:var(--danger); }
+
+/* ==============================================
+   SCREEN: SCAN QR
+   ============================================== */
+#s-scan{ background:#000; }
+.vf{
+  flex:1;position:relative;display:flex;
+  align-items:center;justify-content:center;overflow:hidden;
+}
+.cam-bg{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 70% 70% at 50% 50%,rgba(0,30,15,.6),rgba(0,0,0,.88)),
+    repeating-linear-gradient(0deg,transparent,transparent 22px,rgba(0,80,40,.05) 22px,rgba(0,80,40,.05) 23px),
+    repeating-linear-gradient(90deg,transparent,transparent 22px,rgba(0,80,40,.05) 22px,rgba(0,80,40,.05) 23px);
+}
+.frame{
+  width:210px;height:210px;position:relative;z-index:2;
+}
+.corner{
+  position:absolute;width:28px;height:28px;
+  border-color:var(--accent);border-style:solid;
+}
+.c-tl{top:0;left:0;border-width:3px 0 0 3px;border-radius:5px 0 0 0;}
+.c-tr{top:0;right:0;border-width:3px 3px 0 0;border-radius:0 5px 0 0;}
+.c-bl{bottom:0;left:0;border-width:0 0 3px 3px;border-radius:0 0 0 5px;}
+.c-br{bottom:0;right:0;border-width:0 3px 3px 0;border-radius:0 0 5px 0;}
+.scan-ln{
+  position:absolute;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  box-shadow:0 0 8px var(--accent);
+  animation:slaser 2.5s ease-in-out infinite;
+}
+@keyframes slaser{0%,100%{top:10px}50%{top:190px}}
+.scan-bottom{
+  position:absolute;bottom:0;left:0;right:0;
+  background:rgba(0,0,0,.72);backdrop-filter:blur(12px);
+  border-radius:28px 28px 0 0;padding:18px 18px 10px;z-index:3;
+}
+.scan-bottom p{ font-size:12px;color:rgba(255,255,255,.55);text-align:center;margin-bottom:12px; }
+.scan-result{
+  background:rgba(0,217,126,.14);border:1.5px solid rgba(0,217,126,.35);
+  border-radius:14px;padding:11px;display:flex;align-items:center;gap:10px;margin-bottom:12px;
+}
+.scan-result i{ color:var(--accent);font-size:18px; }
+.scan-result strong{ display:block;font-size:13px;color:white; }
+.scan-result span{ font-size:11px;color:rgba(255,255,255,.45); }
+.scan-acts{ display:flex;gap:10px; }
+.scan-btn{
+  flex:1;padding:13px;border-radius:14px;border:none;
+  font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:.15s;
+}
+.scan-btn:active{transform:scale(.97);}
+.sc-ok{ background:var(--primary);color:white; }
+.sc-cancel{ background:rgba(255,255,255,.08);color:rgba(255,255,255,.65); }
+.scan-tools{
+  background:rgba(0,0,0,.5);padding:10px 20px 6px;
+  display:flex;justify-content:space-around;flex-shrink:0;
+}
+.st-btn{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  color:rgba(255,255,255,.55);cursor:pointer;border:none;
+  background:transparent;font-family:'Nunito',sans-serif;transition:.15s;
+}
+.st-btn i{ font-size:19px; }
+.st-btn span{ font-size:10px;font-weight:700; }
+.st-btn.on{ color:var(--accent); }
+
+/* ==============================================
+   SCREEN: SUCCESS
+   ============================================== */
+.success-wrap{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:28px;text-align:center;
+}
+.suc-icon{
+  width:90px;height:90px;border-radius:28px;
+  background:linear-gradient(135deg,var(--primary-light),var(--primary-dark));
+  display:flex;align-items:center;justify-content:center;
+  font-size:40px;margin-bottom:24px;
+  box-shadow:0 14px 36px rgba(15,74,48,.32);
+  animation:popIn .5s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes popIn{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.success-wrap h2{ font-size:24px;font-weight:900;color:var(--text-primary);margin-bottom:8px; }
+.success-wrap p{ font-size:14px;color:var(--text-secondary);line-height:1.6;margin-bottom:24px; }
+.det-card{
+  background:var(--surface);border-radius:18px;
+  padding:14px;width:100%;box-shadow:var(--shadow-card);margin-bottom:24px;text-align:left;
+}
+.det-row{
+  display:flex;justify-content:space-between;padding:8px 0;
+  border-bottom:1px solid var(--divider);font-size:13px;
+}
+.det-row:last-child{border-bottom:none;}
+.det-row span{ color:var(--text-hint); }
+.det-row strong{ color:var(--text-primary);font-weight:700; }
+
+/* ==============================================
+   SCREEN: HISTORIAL
+   ============================================== */
+.hist-search{
+  padding:10px 16px;flex-shrink:0;
+  background:var(--surface);border-bottom:1px solid var(--divider);
+}
+.srch-fld{
+  background:var(--surface2);border-radius:14px;
+  padding:11px 14px;display:flex;align-items:center;gap:10px;
+  border:1.5px solid var(--divider);
+}
+.srch-fld i{ color:var(--text-hint); }
+.srch-fld span{ font-size:13px;color:var(--text-hint);font-weight:500; }
+.filter-row{
+  padding:10px 16px;display:flex;gap:8px;overflow-x:auto;flex-shrink:0;
+}
+.filter-row::-webkit-scrollbar{display:none;}
+.date-lbl{
+  font-size:11px;font-weight:800;color:var(--text-hint);
+  text-transform:uppercase;letter-spacing:1px;padding:12px 0 6px;
+}
+
+/* ==============================================
+   SCREEN: REPORTES
+   ============================================== */
+.rep-hdr{
+  background:linear-gradient(150deg,var(--primary-dark),var(--primary));
+  padding:14px 16px 20px;flex-shrink:0;
+}
+.rep-period{
+  background:rgba(255,255,255,.12);border-radius:14px;
+  padding:11px 13px;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;
+}
+.rep-period span{ font-size:13px;color:rgba(255,255,255,.65); }
+.rep-period strong{ font-size:14px;color:white; }
+.rep-period i{ color:rgba(255,255,255,.45); }
+.rep-totals{ display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px; }
+.rep-tot{
+  background:rgba(255,255,255,.1);border-radius:14px;padding:12px 8px;text-align:center;
+}
+.rep-tot .b{ font-size:22px;font-weight:900;color:white;line-height:1; }
+.rep-tot .u{ font-size:10px;color:rgba(255,255,255,.45);font-weight:600; }
+.rep-tot .lb{ font-size:10px;color:rgba(255,255,255,.5);margin-top:2px; }
+
+.chart-wrap{ padding:14px 16px 0; }
+.chart-card{
+  background:var(--surface);border-radius:18px;
+  padding:14px;box-shadow:var(--shadow-card);margin-bottom:10px;
+}
+.chart-ttl{
+  font-size:13px;font-weight:800;color:var(--text-primary);
+  margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;
+}
+.chart-ttl span{ font-size:11px;color:var(--primary);font-weight:700; }
+.bar-chart{ display:flex;align-items:flex-end;gap:7px;height:85px; }
+.bc{ flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end; }
+.bf{ width:100%;border-radius:5px 5px 0 0;background:linear-gradient(to top,var(--primary),var(--primary-light));transition:.5s; }
+.bf.ac{ background:linear-gradient(to top,var(--accent),#00ffa3);opacity:.85; }
+.bl{ font-size:9px;color:var(--text-hint);font-weight:700; }
+.donut-wrap{ display:flex;align-items:center;gap:14px; }
+.legend-item{
+  display:flex;align-items:center;gap:7px;padding:3px 0;
+}
+.ldot{ width:10px;height:10px;border-radius:3px;flex-shrink:0; }
+.legend-item span{ font-size:11px;color:var(--text-secondary);font-weight:600;flex:1; }
+.legend-item strong{ font-size:12px;color:var(--text-primary);font-weight:800; }
+.exp-acts{ padding:0 16px 16px;display:flex;gap:10px; }
+
+/* ==============================================
+   SCREEN: PERFIL
+   ============================================== */
+.prof-hdr{
+  background:linear-gradient(150deg,var(--primary-dark),var(--primary));
+  padding:14px 16px 28px;flex-shrink:0;
+}
+.prof-info{ display:flex;align-items:center;gap:12px; }
+.prof-av{
+  width:60px;height:60px;border-radius:20px;
+  background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.25);
+  display:flex;align-items:center;justify-content:center;
+  font-size:24px;font-weight:900;color:white;
+}
+.prof-info h2{ font-size:17px;font-weight:900;color:white;margin-bottom:2px; }
+.prof-info p{ font-size:12px;color:rgba(255,255,255,.55); }
+.prof-badges{ display:flex;gap:5px;margin-top:5px; }
+.prof-badge{
+  background:rgba(255,255,255,.12);border-radius:20px;
+  padding:2px 9px;font-size:10px;font-weight:700;color:rgba(255,255,255,.75);
+}
+.prof-stats{
+  display:flex;background:var(--surface);
+  margin:-14px 16px 0;border-radius:18px;
+  box-shadow:var(--shadow-card);overflow:hidden;position:relative;z-index:2;
+}
+.ps{ flex:1;padding:14px 8px;text-align:center;border-right:1px solid var(--divider); }
+.ps:last-child{border-right:none;}
+.ps .n{ font-size:19px;font-weight:900;color:var(--primary);line-height:1; }
+.ps .l{ font-size:10px;color:var(--text-hint);margin-top:2px;font-weight:700; }
+
+.set-sec{ padding:18px 16px 0; }
+.set-lbl{
+  font-size:11px;font-weight:800;color:var(--text-hint);
+  text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;
+}
+.set-card{ background:var(--surface);border-radius:18px;overflow:hidden;box-shadow:var(--shadow-card);margin-bottom:14px; }
+.set-item{
+  display:flex;align-items:center;gap:11px;
+  padding:13px 14px;border-bottom:1px solid var(--divider);cursor:pointer;transition:.15s;
+}
+.set-item:last-child{border-bottom:none;}
+.set-item:active{background:var(--surface2);}
+.set-ico{
+  width:34px;height:34px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;
+}
+.set-item strong{ font-size:14px;font-weight:700;color:var(--text-primary);flex:1; }
+.chev{ color:var(--text-hint);font-size:11px; }
+
+/* ==============================================
+   DESKTOP VIEW — show multiple screens side by side
+   ============================================== */
+@media(min-width:900px){
+  body{
+    background:#1B2E26;
+    overflow:auto;
+    display:block;
+    padding:40px;
+  }
+  .desktop-label{
+    text-align:center;margin-bottom:32px;
+    font-size:13px;font-weight:700;color:rgba(255,255,255,.4);
+    text-transform:uppercase;letter-spacing:2px;
+  }
+  .screens-row{
+    display:flex;gap:20px;justify-content:center;flex-wrap:wrap;
+  }
+  .screen-preview{
+    width:360px;height:720px;background:white;
+    border-radius:36px;overflow:hidden;
+    box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 0 2px rgba(255,255,255,.05);
+    flex-shrink:0;display:flex;flex-direction:column;
+    position:relative;
+  }
+  .preview-label{
+    position:absolute;bottom:-28px;left:0;right:0;
+    text-align:center;font-size:11px;font-weight:700;
+    color:rgba(255,255,255,.35);letter-spacing:1px;text-transform:uppercase;
+  }
+  #app{ display:none; }
+  .mobile-only{ display:none; }
+}
+@media(max-width:899px){
+  .desktop-grid{ display:none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════
+     MOBILE APP (pantalla única)
+════════════════════════════════ -->
+<div id="app">
+
+  <div class="status-bar dark" id="statusBar">
+    <span class="status-time" id="clock">9:41</span>
+    <div class="status-icons">
+      <i class="fas fa-signal"></i>
+      <i class="fas fa-wifi"></i>
+      <i class="fas fa-battery-three-quarters"></i>
+    </div>
+  </div>
+
+  <!-- ── LOGIN ── -->
+  <div class="screen active" id="s-login">
+    <div class="login-wrap">
+      <div class="login-logo-area">
+        <img src="eco_reg_logo.png" alt="EcoRegApp Logo" class="login-logo-img">
+        <p class="login-tagline">ECOLIM S.A.C. · Gestión de Residuos · NTP 900.058</p>
+      </div>
+      <div class="login-card">
+        <div class="inp-group">
+          <label class="inp-label">ID de Operario</label>
+          <div class="inp-field focused">
+            <i class="fas fa-id-badge"></i><span>OP-42</span>
+          </div>
+        </div>
+        <div class="inp-group">
+          <label class="inp-label">Contraseña</label>
+          <div class="inp-field">
+            <i class="fas fa-lock"></i><span class="ph">••••••••</span>
+            <i class="fas fa-eye" style="margin-left:auto;color:rgba(255,255,255,.3)"></i>
+          </div>
+        </div>
+        <button class="btn-p" onclick="go('home')" style="margin-top:4px">
+          <i class="fas fa-arrow-right-to-bracket"></i> Ingresar al sistema
+        </button>
+      </div>
+      <p class="login-footer-note">
+        ¿Problemas para ingresar?<br>
+        <span>Contactar soporte técnico</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- ── HOME ── -->
+  <div class="screen" id="s-home">
+    <div class="app-bar dark">
+      <div style="flex:1">
+        <div class="bar-title" style="font-size:15px">EcoRegApp</div>
+        <div class="bar-sub">Turno Mañana · Planta A</div>
+      </div>
+      <button class="bar-action"><i class="fas fa-bell"></i></button>
+    </div>
+    <div class="scroll">
+      <div class="home-hdr">
+        <div class="home-top">
+          <div><p>Buenos días,</p><h2>Carlos Quispe 👋</h2></div>
+          <div class="home-avatar" onclick="go('profile')">👤</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-top">
+            <span>Residuos hoy</span>
+            <span class="badge b-ok"><i class="fas fa-circle" style="font-size:6px"></i> En curso</span>
+          </div>
+          <div class="big-num">42.8 <span>kg</span></div>
+          <div class="prog-lbl"><span>Meta diaria: 63 kg</span><span>68%</span></div>
+          <div class="home-prog"><div class="home-prog-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-pill"><div class="v">12</div><div class="l">Registros</div></div>
+        <div class="stat-pill"><div class="v" style="color:#c47a00">3</div><div class="l">Por sync</div></div>
+        <div class="stat-pill"><div class="v" style="color:var(--danger)">1</div><div class="l">Peligrosos</div></div>
+      </div>
+
+      <div class="alert-ban">
+        <i class="fas fa-triangle-exclamation"></i>
+        <p>1 residuo peligroso pendiente. Verificar EPP antes del traslado.</p>
+      </div>
+
+      <div style="padding:14px 16px 0">
+        <div class="sec-head"><h3>Acciones rápidas</h3></div>
+        <div class="quick-grid">
+          <div class="quick-card" onclick="go('registro')">
+            <div class="qc-icon ic-g"><i class="fas fa-plus"></i></div><strong>Nuevo Registro</strong>
+          </div>
+          <div class="quick-card" onclick="document.getElementById('fileInput').click()">
+            <div class="qc-icon ic-b"><i class="fas fa-file-import"></i></div><strong>Importar Datos</strong>
+          </div>
+          <div class="quick-card" onclick="go('reportes')">
+            <div class="qc-icon ic-y"><i class="fas fa-chart-bar"></i></div><strong>Ver Reportes</strong>
+          </div>
+          <div class="quick-card" onclick="go('historial')">
+            <div class="qc-icon ic-gr"><i class="fas fa-clock-rotate-left"></i></div><strong>Historial</strong>
+          </div>
+        </div>
+      </div>
+
+      <div style="padding:14px 16px 20px">
+        <div class="sec-head"><h3>Últimos registros</h3><span onclick="go('historial')">Ver todos</span></div>
+        <div class="card">
+          <div class="li">
+            <div class="li-icon ic-g"><i class="fas fa-recycle"></i></div>
+            <div class="li-info"><strong>Plástico PET</strong><span>Zona B · Según lectura PDF</span></div>
+            <div class="li-right"><span class="w">5.2 kg</span><span class="t">10:30</span><span class="badge b-ok">✓</span></div>
+          </div>
+          <div class="li">
+            <div class="li-icon ic-y"><i class="fas fa-leaf"></i></div>
+            <div class="li-info"><strong>Orgánico</strong><span>Zona A · Manual</span></div>
+            <div class="li-right"><span class="w">12.0 kg</span><span class="t">11:15</span><span class="badge b-ok">✓</span></div>
+          </div>
+          <div class="li">
+            <div class="li-icon ic-r"><i class="fas fa-skull-crossbones"></i></div>
+            <div class="li-info"><strong>Peligroso</strong><span>Zona C · Manual</span></div>
+            <div class="li-right"><span class="w">2.5 kg</span><span class="t">12:40</span><span class="badge b-warn">⏳</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button class="fab" onclick="go('registro')"><i class="fas fa-plus"></i></button>
+    <div class="bottom-nav">
+      <button class="nav-item active" onclick="go('home')"><div class="nav-icon"><i class="fas fa-house"></i></div><span class="nav-label">Inicio</span></button>
+      <button class="nav-item" onclick="go('historial')"><div class="nav-icon"><i class="fas fa-list"></i></div><span class="nav-label">Historial</span></button>
+      <button class="nav-item" onclick="go('reportes')"><div class="nav-icon"><i class="fas fa-chart-pie"></i></div><span class="nav-label">Reportes</span></button>
+      <button class="nav-item" onclick="go('profile')"><div class="nav-icon"><i class="fas fa-user"></i></div><span class="nav-label">Perfil</span></button>
+    </div>
+  </div>
+
+  <!-- ── REGISTRO ── -->
+  <div class="screen" id="s-registro">
+    <div class="app-bar white">
+      <button class="bar-back d" onclick="go('home')"><i class="fas fa-arrow-left"></i></button>
+      <div class="bar-title d">Nuevo Registro</div>
+      <button class="bar-action d"><i class="fas fa-ellipsis-vertical"></i></button>
+    </div>
+    <div class="scroll" style="padding:16px">
+      <div class="inp-group" style="margin-bottom:8px"><label class="inp-label">Tipo de residuo</label></div>
+      <div class="type-grid">
+        <div class="type-chip sel" onclick="selType(this,'plastico')"><span class="em">♻️</span><span>Plástico</span></div>
+        <div class="type-chip" onclick="selType(this,'organico')"><span class="em">🌿</span><span>Orgánico</span></div>
+        <div class="type-chip" onclick="selType(this,'papel')"><span class="em">📄</span><span>Papel</span></div>
+        <div class="type-chip" onclick="selType(this,'metal')"><span class="em">🔩</span><span>Metal</span></div>
+        <div class="type-chip" onclick="selType(this,'vidrio')"><span class="em">🫙</span><span>Vidrio</span></div>
+        <div class="type-chip" onclick="selType(this,'peligroso');showEPP()"><span class="em">⚠️</span><span>Peligroso</span></div>
+      </div>
+
+      <div class="inp-group">
+        <label class="inp-label">Importar datos</label>
+        <div class="scan-zone" onclick="document.getElementById('fileInput').click()">
+          <i class="fas fa-file-import"></i>
+          <strong>Importar archivo PDF o CSV</strong>
+          <span>Toca para seleccionar archivo</span>
+          <input type="file" id="fileInput" accept=".pdf,.csv" style="display:none" onchange="handleFileSelect(event)">
+        </div>
+      </div>
+
+      <div class="inp-group">
+        <label class="inp-label">Peso</label>
+        <div style="display:flex;gap:10px;align-items:center">
+          <div class="inp-field focused" style="flex:1"><i class="fas fa-weight-hanging"></i><span>5.20</span></div>
+          <button style="height:48px;padding:0 16px;background:var(--accent-soft);border:2px solid rgba(0,217,126,.3);border-radius:14px;font-family:Nunito,sans-serif;font-size:13px;font-weight:800;color:var(--primary);cursor:pointer;flex-shrink:0">kg ▾</button>
+        </div>
+      </div>
+
+      <div class="inp-group">
+        <label class="inp-label">Ubicación</label>
+        <div class="inp-field"><i class="fas fa-map-marker-alt"></i><span>Planta Industrial A</span><i class="fas fa-chevron-down" style="margin-left:auto;color:var(--text-hint);font-size:12px"></i></div>
+      </div>
+
+      <div class="inp-group">
+        <label class="inp-label">Zona / Sector</label>
+        <div class="inp-field"><i class="fas fa-map-pin"></i><span>Zona B — Pasillo 3</span><i class="fas fa-chevron-down" style="margin-left:auto;color:var(--text-hint);font-size:12px"></i></div>
+      </div>
+
+      <div class="inp-group">
+        <label class="inp-label">Observaciones (opcional)</label>
+        <div class="inp-field" style="align-items:flex-start;min-height:68px"><i class="fas fa-note-sticky" style="margin-top:2px"></i><span class="ph">Ej: contenedor roto, residuo húmedo...</span></div>
+      </div>
+
+      <div id="epp-box" style="display:none;margin-bottom:14px">
+        <div class="epp-box">
+          <i class="fas fa-hard-hat"></i>
+          <div>
+            <p><strong>⚠️ Residuo peligroso</strong><br>Confirma uso de EPP antes de continuar.</p>
+            <div style="margin-top:8px">
+              <div class="epp-item" onclick="togChk(this)"><div class="chk on"><i class="fas fa-check"></i></div>Guantes de nitrilo</div>
+              <div class="epp-item" onclick="togChk(this)"><div class="chk"></div>Mascarilla N95</div>
+              <div class="epp-item" onclick="togChk(this)"><div class="chk"></div>Lentes de seguridad</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px;padding-bottom:20px">
+        <button class="btn-p" onclick="go('success')"><i class="fas fa-floppy-disk"></i> Guardar registro</button>
+        <button class="btn-s"><i class="fas fa-plus"></i> Guardar y registrar otro</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SUCCESS ── -->
+  <div class="screen" id="s-success">
+    <div class="app-bar white">
+      <div style="flex:1"></div>
+      <button class="bar-action d" onclick="go('home')"><i class="fas fa-home"></i></button>
+    </div>
+    <div class="success-wrap">
+      <div class="suc-icon">♻️</div>
+      <h2>¡Registrado!</h2>
+      <p>El residuo fue guardado y está en cola de sincronización con el servidor.</p>
+      <div class="det-card">
+        <div class="det-row"><span>Tipo</span><strong>Plástico PET</strong></div>
+        <div class="det-row"><span>Peso</span><strong>5.20 kg</strong></div>
+        <div class="det-row"><span>Ubicación</span><strong>Planta A · Zona B</strong></div>
+        <div class="det-row"><span>Operario</span><strong>OP-42 · C. Quispe</strong></div>
+        <div class="det-row"><span>Fecha/Hora</span><strong>22/02/2026 · 10:30</strong></div>
+        <div class="det-row"><span>Estado</span><strong style="color:var(--warning)">⏳ Sincronizando...</strong></div>
+      </div>
+      <button class="btn-p" onclick="go('registro')" style="margin-bottom:10px"><i class="fas fa-plus"></i> Nuevo registro</button>
+      <button class="btn-s" onclick="go('home')"><i class="fas fa-house"></i> Ir al inicio</button>
+    </div>
+  </div>
+
+  <!-- ── HISTORIAL ── -->
+  <div class="screen" id="s-historial">
+    <div class="app-bar white">
+      <button class="bar-back d" onclick="go('home')"><i class="fas fa-arrow-left"></i></button>
+      <div class="bar-title d">Historial</div>
+      <button class="bar-action d"><i class="fas fa-sliders"></i></button>
+    </div>
+    <div class="hist-search">
+      <div class="srch-fld"><i class="fas fa-magnifying-glass"></i><span>Buscar por tipo, zona, fecha...</span></div>
+    </div>
+    <div class="filter-row">
+      <div class="chip chip-fill"><i class="fas fa-check"></i> Todos</div>
+      <div class="chip chip-out">Hoy</div>
+      <div class="chip chip-out">♻️ Plástico</div>
+      <div class="chip chip-out">🌿 Orgánico</div>
+      <div class="chip chip-out">⚠️ Peligroso</div>
+      <div class="chip chip-out">⏳ Pendiente</div>
+    </div>
+    <div class="scroll" style="padding:0 16px 20px">
+      <div class="date-lbl">Hoy · 22 Feb 2026</div>
+      <div class="card" style="margin-bottom:8px">
+        <div class="li"><div class="li-icon ic-g"><i class="fas fa-recycle"></i></div><div class="li-info"><strong>Plástico PET</strong><span>Zona B · Según lectura PDF</span></div><div class="li-right"><span class="w">5.2 kg</span><span class="t">10:30</span><span class="badge b-ok">✓</span></div></div>
+        <div class="li"><div class="li-icon ic-y"><i class="fas fa-leaf"></i></div><div class="li-info"><strong>Orgánico</strong><span>Zona A · Manual</span></div><div class="li-right"><span class="w">12.0 kg</span><span class="t">11:15</span><span class="badge b-ok">✓</span></div></div>
+        <div class="li"><div class="li-icon ic-r"><i class="fas fa-skull-crossbones"></i></div><div class="li-info"><strong>Peligroso (Solvente)</strong><span>Zona C · EPP verificado</span></div><div class="li-right"><span class="w">2.5 kg</span><span class="t">12:40</span><span class="badge b-warn">⏳</span></div></div>
+      </div>
+      <div class="date-lbl">Ayer · 21 Feb 2026</div>
+      <div class="card">
+        <div class="li"><div class="li-icon ic-gr"><i class="fas fa-newspaper"></i></div><div class="li-info"><strong>Papel / Cartón</strong><span>Zona A · Pasillo 1</span></div><div class="li-right"><span class="w">8.4 kg</span><span class="t">09:10</span><span class="badge b-ok">✓</span></div></div>
+        <div class="li"><div class="li-icon ic-b"><i class="fas fa-wine-bottle"></i></div><div class="li-info"><strong>Vidrio</strong><span>Zona B · Según lectura PDF</span></div><div class="li-right"><span class="w">6.8 kg</span><span class="t">14:30</span><span class="badge b-ok">✓</span></div></div>
+        <div class="li"><div class="li-icon ic-g"><i class="fas fa-bolt"></i></div><div class="li-info"><strong>Metal (Aluminio)</strong><span>Zona D · Manual</span></div><div class="li-right"><span class="w">14.2 kg</span><span class="t">16:05</span><span class="badge b-ok">✓</span></div></div>
+      </div>
+    </div>
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="go('home')"><div class="nav-icon"><i class="fas fa-house"></i></div><span class="nav-label">Inicio</span></button>
+      <button class="nav-item active"><div class="nav-icon"><i class="fas fa-list"></i></div><span class="nav-label">Historial</span></button>
+      <button class="nav-item" onclick="go('reportes')"><div class="nav-icon"><i class="fas fa-chart-pie"></i></div><span class="nav-label">Reportes</span></button>
+      <button class="nav-item" onclick="go('profile')"><div class="nav-icon"><i class="fas fa-user"></i></div><span class="nav-label">Perfil</span></button>
+    </div>
+  </div>
+
+  <!-- ── REPORTES ── -->
+  <div class="screen" id="s-reportes">
+    <div class="app-bar dark">
+      <button class="bar-back" onclick="go('home')"><i class="fas fa-arrow-left"></i></button>
+      <div class="bar-title">Reportes</div>
+      <button class="bar-action"><i class="fas fa-calendar-alt"></i></button>
+    </div>
+    <div class="scroll">
+      <div class="rep-hdr">
+        <div class="rep-period"><span>Período</span><strong>Feb 2026</strong><i class="fas fa-chevron-down"></i></div>
+        <div class="rep-totals">
+          <div class="rep-tot"><div class="b">248</div><div class="u">kg</div><div class="lb">Total</div></div>
+          <div class="rep-tot"><div class="b">87</div><div class="u">reg</div><div class="lb">Registros</div></div>
+          <div class="rep-tot"><div class="b">5</div><div class="u">tipos</div><div class="lb">Categorías</div></div>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <div class="chart-card" style="margin-bottom:10px">
+          <div class="chart-ttl">Recolección semanal (kg)<span>Esta semana</span></div>
+          <div class="bar-chart">
+            <div class="bc"><div class="bf" style="height:55%"></div><span class="bl">L</span></div>
+            <div class="bc"><div class="bf" style="height:72%"></div><span class="bl">M</span></div>
+            <div class="bc"><div class="bf" style="height:44%"></div><span class="bl">X</span></div>
+            <div class="bc"><div class="bf ac" style="height:88%"></div><span class="bl">J</span></div>
+            <div class="bc"><div class="bf" style="height:61%"></div><span class="bl">V</span></div>
+            <div class="bc"><div class="bf" style="height:30%"></div><span class="bl">S</span></div>
+            <div class="bc"><div class="bf" style="height:15%"></div><span class="bl">D</span></div>
+          </div>
+        </div>
+        <div class="chart-card" style="margin-bottom:10px">
+          <div class="chart-ttl">Distribución por tipo</div>
+          <div class="donut-wrap">
+            <svg width="88" height="88" viewBox="0 0 88 88" style="flex-shrink:0">
+              <circle cx="44" cy="44" r="30" fill="none" stroke="#EAF2EE" stroke-width="16"/>
+              <circle cx="44" cy="44" r="30" fill="none" stroke="#2E9E6B" stroke-width="16" stroke-dasharray="79 109" stroke-dashoffset="24" transform="rotate(-90 44 44)"/>
+              <circle cx="44" cy="44" r="30" fill="none" stroke="#FFB547" stroke-width="16" stroke-dasharray="38 150" stroke-dashoffset="-55" transform="rotate(-90 44 44)"/>
+              <circle cx="44" cy="44" r="30" fill="none" stroke="#4A9EFF" stroke-width="16" stroke-dasharray="25 163" stroke-dashoffset="-93" transform="rotate(-90 44 44)"/>
+              <circle cx="44" cy="44" r="30" fill="none" stroke="#FF5A5A" stroke-width="16" stroke-dasharray="16 172" stroke-dashoffset="-118" transform="rotate(-90 44 44)"/>
+              <text x="44" y="49" text-anchor="middle" font-size="12" font-weight="900" fill="#0F2E1E" font-family="Nunito">248</text>
+            </svg>
+            <div style="flex:1">
+              <div class="legend-item"><div class="ldot" style="background:#2E9E6B"></div><span>♻️ Plástico</span><strong>42%</strong></div>
+              <div class="legend-item"><div class="ldot" style="background:#FFB547"></div><span>🌿 Orgánico</span><strong>22%</strong></div>
+              <div class="legend-item"><div class="ldot" style="background:#4A9EFF"></div><span>📄 Papel</span><strong>18%</strong></div>
+              <div class="legend-item"><div class="ldot" style="background:#FF5A5A"></div><span>⚠️ Peligroso</span><strong>11%</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="exp-acts">
+        <button class="btn-p" style="flex:1"><i class="fas fa-file-pdf"></i> Exportar PDF</button>
+        <button class="btn-s" style="flex:1"><i class="fas fa-file-csv"></i> CSV</button>
+      </div>
+      <div style="height:16px"></div>
+    </div>
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="go('home')"><div class="nav-icon"><i class="fas fa-house"></i></div><span class="nav-label">Inicio</span></button>
+      <button class="nav-item" onclick="go('historial')"><div class="nav-icon"><i class="fas fa-list"></i></div><span class="nav-label">Historial</span></button>
+      <button class="nav-item active"><div class="nav-icon"><i class="fas fa-chart-pie"></i></div><span class="nav-label">Reportes</span></button>
+      <button class="nav-item" onclick="go('profile')"><div class="nav-icon"><i class="fas fa-user"></i></div><span class="nav-label">Perfil</span></button>
+    </div>
+  </div>
+
+  <!-- ── PERFIL ── -->
+  <div class="screen" id="s-profile">
+    <div class="app-bar dark">
+      <button class="bar-back" onclick="go('home')"><i class="fas fa-arrow-left"></i></button>
+      <div class="bar-title">Mi Perfil</div>
+      <button class="bar-action"><i class="fas fa-pen"></i></button>
+    </div>
+    <div class="scroll">
+      <div class="prof-hdr">
+        <div class="prof-info">
+          <div class="prof-av">CQ</div>
+          <div>
+            <h2>Carlos Quispe</h2>
+            <p>Operario · ECOLIM S.A.C.</p>
+            <div class="prof-badges">
+              <div class="prof-badge">OP-42</div>
+              <div class="prof-badge">Turno M</div>
+              <div class="prof-badge">Planta A</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="prof-stats">
+        <div class="ps"><div class="n">87</div><div class="l">Registros</div></div>
+        <div class="ps"><div class="n">248</div><div class="l">kg Total</div></div>
+        <div class="ps"><div class="n">22</div><div class="l">Días activo</div></div>
+      </div>
+      <div class="set-sec" style="margin-top:22px">
+        <div class="set-lbl">Cuenta</div>
+        <div class="set-card">
+          <div class="set-item"><div class="set-ico ic-g"><i class="fas fa-user"></i></div><strong>Datos personales</strong><i class="fas fa-chevron-right chev"></i></div>
+          <div class="set-item"><div class="set-ico ic-b"><i class="fas fa-lock"></i></div><strong>Cambiar contraseña</strong><i class="fas fa-chevron-right chev"></i></div>
+        </div>
+        <div class="set-lbl">Preferencias</div>
+        <div class="set-card">
+          <div class="set-item"><div class="set-ico ic-y"><i class="fas fa-bell"></i></div><strong>Notificaciones</strong><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="set-item"><div class="set-ico ic-gr"><i class="fas fa-wifi"></i></div><strong>Sync solo con WiFi</strong><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+          <div class="set-item"><div class="set-ico ic-g"><i class="fas fa-moon"></i></div><strong>Modo oscuro</strong><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+        </div>
+        <div class="set-lbl">Datos</div>
+        <div class="set-card">
+          <div class="set-item"><div class="set-ico ic-b"><i class="fas fa-cloud"></i></div><strong>Sincronización</strong><span class="badge b-warn">3 pendientes</span></div>
+          <div class="set-item"><div class="set-ico ic-gr"><i class="fas fa-trash-can"></i></div><strong>Limpiar caché</strong><i class="fas fa-chevron-right chev"></i></div>
+        </div>
+        <div class="set-lbl">Sesión</div>
+        <div class="set-card" style="margin-bottom:24px">
+          <div class="set-item" onclick="go('login')"><div class="set-ico ic-r"><i class="fas fa-arrow-right-from-bracket"></i></div><strong style="color:var(--danger)">Cerrar sesión</strong><i class="fas fa-chevron-right chev"></i></div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="go('home')"><div class="nav-icon"><i class="fas fa-house"></i></div><span class="nav-label">Inicio</span></button>
+      <button class="nav-item" onclick="go('historial')"><div class="nav-icon"><i class="fas fa-list"></i></div><span class="nav-label">Historial</span></button>
+      <button class="nav-item" onclick="go('reportes')"><div class="nav-icon"><i class="fas fa-chart-pie"></i></div><span class="nav-label">Reportes</span></button>
+      <button class="nav-item active"><div class="nav-icon"><i class="fas fa-user"></i></div><span class="nav-label">Perfil</span></button>
+    </div>
+  </div>
+
+</div><!-- end #app -->
+
+<script>
+const map = {
+  login:'s-login', home:'s-home', registro:'s-registro',
+  scan:'s-scan', success:'s-success', historial:'s-historial',
+  reportes:'s-reportes', profile:'s-profile'
+};
+const statusMap = {
+  login:'dark', home:'dark', registro:'light', scan:'dark',
+  success:'light', historial:'light', reportes:'dark', profile:'dark'
+};
+function go(key){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const sc = document.getElementById(map[key]);
+  if(sc) sc.classList.add('active');
+  const sb = document.getElementById('statusBar');
+  sb.className = 'status-bar ' + (statusMap[key]||'dark');
+  // scroll top
+  const sc2 = sc && sc.querySelector('.scroll');
+  if(sc2) sc2.scrollTop = 0;
+}
+function selType(el,type){
+  document.querySelectorAll('.type-chip').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+  if(type!=='peligroso') document.getElementById('epp-box').style.display='none';
+}
+function showEPP(){
+  const b=document.getElementById('epp-box');
+  b.style.display='block';
+  b.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function togChk(el){
+  const b=el.querySelector('.chk');
+  b.classList.toggle('on');
+  b.innerHTML=b.classList.contains('on')?'<i class="fas fa-check"></i>':''
+}
+function tick(){
+  const n=new Date();
+  document.getElementById('clock').textContent=
+    n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0');
+}
+tick(); setInterval(tick,10000);
+
+function handleFileSelect(event) {
+  const file = event.target.files[0];
+  if (file) {
+    const fileType = file.name.split('.').pop().toLowerCase();
+    const fileSize = (file.size / 1024).toFixed(2);
+    alert(`Archivo seleccionado:\n${file.name}\nTipo: ${fileType.toUpperCase()}\nTamaño: ${fileSize} KB`);
+    // Aquí puedes agregar la lógica para procesar el archivo
+  }
+}
+</script>
+</body>
+</html>
